@@ -43,5 +43,10 @@ class LeftoverGuardsTest(unittest.TestCase):
         self.assertEqual(_percentile(values, 100), 50)
         self.assertEqual(_percentile([], 50), 0)
 
+    def test_parse_pairs_skips_earlier_bracketed_text(self) -> None:
+        raw = 'See item [1] then [{"question": "Q?", "answer": "A."}]'
+        self.assertEqual(_parse_pairs(raw, 5), [{"question": "Q?", "answer": "A."}])
+
+
 if __name__ == "__main__":
     unittest.main()

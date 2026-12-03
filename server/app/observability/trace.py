@@ -9,6 +9,7 @@ timeline with inputs/outputs/durations. Also serves aggregate analytics
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from datetime import datetime, timedelta
 
@@ -32,8 +33,12 @@ def _percentile(values: list[int], pct: float) -> int:
     if not values:
         return 0
     ordered = sorted(values)
-    k = max(0, min(len(ordered) - 1, round(pct / 100 * len(ordered)) - 1))
-    return ordered[k]
+    n = len(ordered)
+    if pct <= 0:
+        return ordered[0]
+    # nearest-rank: index = ceil(P/100 * N) (1-based)
+    rank = max(1, min(n, math.ceil(pct / 100 * n)))
+    return ordered[rank - 1]
 
 
 class SpanIn(BaseModel):

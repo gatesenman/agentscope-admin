@@ -37,5 +37,11 @@ class LeftoverGuardsTest(unittest.TestCase):
         self.assertTrue(_origin_allowed(app, "https://SITE.com/"))
         self.assertFalse(_origin_allowed(app, "https://other.com"))
 
+    def test_percentile_nearest_rank_median(self) -> None:
+        values = [10, 20, 30, 40, 50]
+        self.assertEqual(_percentile(values, 50), 30)
+        self.assertEqual(_percentile(values, 100), 50)
+        self.assertEqual(_percentile([], 50), 0)
+
 if __name__ == "__main__":
     unittest.main()

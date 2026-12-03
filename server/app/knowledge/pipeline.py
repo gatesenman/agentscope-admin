@@ -215,6 +215,8 @@ def embed(text: str, dim: int = 256) -> list[float]:
     (cosine), behaves differently from sparse TF-IDF, and needs no API key.
     A real embedding provider can be swapped in here without touching callers.
     """
+    if dim <= 0:
+        dim = 256
     vec = [0.0] * dim
     features: list[str] = list(tokenize(text))
     low = text.lower()

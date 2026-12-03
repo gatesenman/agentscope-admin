@@ -22,11 +22,14 @@ _CJK = re.compile(r"[\u4e00-\u9fff]")
 def tokenize(text: str) -> list[str]:
     """Tokenise mixed CJK/Latin text into retrieval terms."""
     tokens: list[str] = [m.group(0).lower() for m in _LATIN.finditer(text)]
-    cjk = _CJK.findall(text)
-    tokens.extend(cjk)
-    # CJK bigrams improve precision for multi-character words.
-    for i in range(len(cjk) - 1):
-        tokens.append(cjk[i] + cjk[i + 1])
+    # CJK unigrams and bigrams — only pair characters that are adjacent in
+    # the source, so "中foo文" does not invent the term "中文".
+    for i, ch in enumerate(text):
+        if not _CJK.fullmatch(ch):
+            continue
+        tokens.append(ch)
+        if i + 1 < len(text) and _CJK.fullmatch(text[i + 1]):
+            tokens.append(ch + text[i + 1])
     return tokens
 
 

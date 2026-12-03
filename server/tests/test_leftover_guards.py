@@ -25,5 +25,17 @@ class LeftoverGuardsTest(unittest.TestCase):
         self.assertEqual(len(vec), 256)
         self.assertAlmostEqual(sum(v * v for v in vec), 1.0, places=4)
 
+    def test_origin_allowed_normalizes_case_and_trailing_slash(self) -> None:
+        app = PublishedApp(
+            owner_user_id="admin",
+            agent_id="a1",
+            name="t",
+            token="tok",
+            allowed_origins=["https://site.com"],
+        )
+        self.assertTrue(_origin_allowed(app, "https://site.com"))
+        self.assertTrue(_origin_allowed(app, "https://SITE.com/"))
+        self.assertFalse(_origin_allowed(app, "https://other.com"))
+
 if __name__ == "__main__":
     unittest.main()

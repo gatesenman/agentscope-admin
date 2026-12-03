@@ -14,6 +14,7 @@ Two surfaces:
 from __future__ import annotations
 
 import hashlib
+from urllib.parse import urlparse
 import json
 import secrets
 import time
@@ -551,12 +552,25 @@ def _capture_usage_frame(
         db.commit()
 
 
+def _normalize_origin(origin: str) -> str:
+    """Lowercase scheme/host and drop a trailing slash so allow-lists match."""
+    raw = origin.strip()
+    try:
+        u = urlparse(raw)
+        if u.scheme and u.netloc:
+            return f"{u.scheme.lower()}://{u.netloc.lower()}".rstrip("/")
+    except ValueError:
+        pass
+    return raw.rstrip("/").lower()
+
+
 def _origin_allowed(app: PublishedApp, origin: str | None) -> bool:
     if not app.allowed_origins or "*" in app.allowed_origins:
         return True
     if origin is None:
         return True
-    return origin in app.allowed_origins
+    got = _normalize_origin(origin)
+    return any(_normalize_origin(item) == got for item in app.allowed_origins if item != "*")
 
 
 _redis_client: aioredis.Redis | None = None

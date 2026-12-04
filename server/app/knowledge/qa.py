@@ -27,12 +27,20 @@ _QA_PROMPT = (
 
 def _parse_pairs(raw: str, max_pairs: int) -> list[dict[str, str]]:
     """Best-effort parse of the model's JSON Q&A array."""
-    match = re.search(r"\[.*\]", raw, re.DOTALL)
-    if not match:
-        return []
-    try:
-        data = json.loads(match.group(0))
-    except json.JSONDecodeError:
+    data = None
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\[", raw):
+        try:
+            data, _ = decoder.raw_decode(raw[match.start():])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, list) and any(
+            isinstance(item, dict) and (item.get("question") or item.get("answer"))
+            for item in data
+        ):
+            break
+        data = None
+    if not isinstance(data, list):
         return []
     out: list[dict[str, str]] = []
     for item in data if isinstance(data, list) else []:
